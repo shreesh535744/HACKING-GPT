@@ -1,0 +1,301 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Gemini Clone - Shreesh</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    colors: {
+                        primary: '#1a73e8',
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        /* Custom Scrollbar */
+        ::-webkit-scrollbar { width: 6px; }
+        ::-webkit-scrollbar-track { background: transparent; }
+        ::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 10px; }
+        .dark ::-webkit-scrollbar-thumb { background: #475569; }
+        
+        .gradient-icon {
+            background: linear-gradient(135deg, #a5b4fc 0%, #c084fc 100%);
+        }
+        .gradient-text {
+            background: linear-gradient(90deg, #2563eb, #9333ea);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+    </style>
+</head>
+<body class="bg-white dark:bg-gray-900 text-gray-800 dark:text-gray-200 h-screen flex overflow-hidden transition-colors duration-200">
+
+    <div id="sidebarOverlay" class="fixed inset-0 bg-black bg-opacity-50 z-20 hidden md:hidden" onclick="toggleSidebar()"></div>
+
+    <aside id="sidebar" class="fixed md:relative w-64 h-full bg-gray-50 dark:bg-gray-800 border-r border-gray-200 dark:border-gray-700 flex flex-col z-30 transform -translate-x-full md:translate-x-0 transition-transform duration-300">
+        <div class="p-4">
+            <button onclick="startNewChat()" class="w-full flex items-center gap-3 px-4 py-3 bg-white dark:bg-gray-700 rounded-full border border-gray-200 dark:border-gray-600 hover:bg-gray-100 dark:hover:bg-gray-600 transition shadow-sm">
+                <i class="fa-solid fa-plus"></i>
+                <span>New Chat</span>
+            </button>
+        </div>
+        
+        <div class="flex-1 overflow-y-auto p-4" id="chatHistoryList">
+            <div class="flex items-center gap-3 p-3 rounded-lg hover:bg-gray-200 dark:hover:bg-gray-700 cursor-pointer">
+                <i class="fa-regular fa-message"></i>
+                <span class="truncate">New Chat</span>
+            </div>
+        </div>
+
+        <div class="p-4 border-t border-gray-200 dark:border-gray-700 space-y-2">
+            <button onclick="openSettings()" class="w-full flex items-center gap-3 p-3 rounded-lg hover:bg-gray-200 dark:hover:bg-gray-700 transition">
+                <i class="fa-solid fa-gear"></i>
+                <span>Settings</span>
+            </button>
+            <button onclick="toggleDarkMode()" class="w-full flex items-center gap-3 p-3 rounded-lg hover:bg-gray-200 dark:hover:bg-gray-700 transition">
+                <i class="fa-solid fa-moon" id="themeIcon"></i>
+                <span id="themeText">Dark Mode</span>
+            </button>
+        </div>
+    </aside>
+
+    <main class="flex-1 flex flex-col h-full relative w-full">
+        <header class="flex items-center justify-between p-4 z-10 bg-white dark:bg-gray-900">
+            <button onclick="toggleSidebar()" class="p-2 md:hidden rounded-full hover:bg-gray-100 dark:hover:bg-gray-800 text-gray-600 dark:text-gray-300">
+                <i class="fa-solid fa-bars text-xl"></i>
+            </button>
+            <div class="text-lg font-medium text-gray-600 dark:text-gray-300 mx-auto md:mx-0 absolute left-1/2 transform -translate-x-1/2 md:static md:translate-x-0">
+                Gemini Clone
+            </div>
+            <div class="w-10"></div> </header>
+
+        <div id="chatArea" class="flex-1 overflow-y-auto p-4 md:p-8 flex flex-col gap-6 w-full max-w-4xl mx-auto">
+            <div id="welcomeScreen" class="flex flex-col items-center justify-center h-full text-center mt-10 md:mt-20">
+                <div class="w-16 h-16 rounded-2xl gradient-icon shadow-md mb-6"></div>
+                <h1 class="text-4xl md:text-5xl font-semibold mb-2">
+                    <span class="text-blue-600 dark:text-blue-400">Hello,</span> 
+                    <span class="text-purple-600 dark:text-purple-400">SHREESH</span>
+                </h1>
+                <p class="text-gray-500 dark:text-gray-400 text-lg md:text-xl">How can I help you today?</p>
+            </div>
+
+            <div id="messagesContainer" class="hidden flex-col gap-6 pb-20"></div>
+        </div>
+
+        <div class="p-4 bg-white dark:bg-gray-900 w-full max-w-4xl mx-auto border-t md:border-t-0 border-gray-200 dark:border-gray-800">
+            <div class="relative flex items-center bg-gray-100 dark:bg-gray-800 rounded-full px-4 py-3 shadow-sm border border-gray-200 dark:border-gray-700 focus-within:ring-2 focus-within:ring-blue-500 focus-within:border-transparent transition-all">
+                <input type="text" id="userInput" placeholder="Ask anything..." class="flex-1 bg-transparent border-none outline-none text-gray-800 dark:text-white px-2">
+                <button onclick="handleSend()" id="sendBtn" class="bg-blue-600 hover:bg-blue-700 text-white rounded-full w-10 h-10 flex items-center justify-center transition disabled:opacity-50">
+                    <i class="fa-solid fa-paper-plane"></i>
+                </button>
+            </div>
+            <p class="text-xs text-center text-gray-400 mt-3">AI can make mistakes. Check important info.</p>
+        </div>
+    </main>
+
+    <div id="settingsModal" class="fixed inset-0 bg-black bg-opacity-50 z-50 flex items-center justify-center hidden">
+        <div class="bg-white dark:bg-gray-800 rounded-2xl p-6 w-[90%] max-w-md shadow-2xl transform transition-all">
+            <div class="flex items-center gap-2 mb-6">
+                <i class="fa-solid fa-sliders text-blue-600"></i>
+                <h2 class="text-xl font-semibold dark:text-white">Settings</h2>
+            </div>
+            
+            <div class="space-y-4">
+                <div>
+                    <label class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">Model ID (Hugging Face)</label>
+                    <input type="text" id="modelIdInput" class="w-full px-3 py-2 border border-gray-300 dark:border-gray-600 rounded-lg bg-gray-50 dark:bg-gray-700 focus:ring-2 focus:ring-blue-500 outline-none dark:text-white transition" value="mistralai/Mistral-7B-Instruct-v0.3">
+                    <p class="text-xs text-gray-400 mt-1">Default: mistralai/Mistral-7B-Instruct-v0.3</p>
+                </div>
+                
+                <div>
+                    <label class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">System Prompt</label>
+                    <textarea id="systemPromptInput" rows="3" class="w-full px-3 py-2 border border-gray-300 dark:border-gray-600 rounded-lg bg-gray-50 dark:bg-gray-700 focus:ring-2 focus:ring-blue-500 outline-none resize-none dark:text-white transition">You are a helpful AI assistant.</textarea>
+                </div>
+            </div>
+
+            <div class="flex justify-end gap-3 mt-6">
+                <button onclick="closeSettings()" class="px-4 py-2 text-gray-600 dark:text-gray-300 hover:bg-gray-100 dark:hover:bg-gray-700 rounded-lg transition">Cancel</button>
+                <button onclick="saveSettings()" class="px-4 py-2 bg-blue-600 hover:bg-blue-700 text-white rounded-lg transition shadow-md">Save Changes</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // --- HUGGING FACE CONFIGURATION ---
+        // Apna Hugging Face Access Token yahan daalein (Read API Token)
+        const HF_TOKEN = "YOUR_HUGGING_FACE_TOKEN_HERE"; 
+        
+        // DOM Elements
+        const sidebar = document.getElementById('sidebar');
+        const sidebarOverlay = document.getElementById('sidebarOverlay');
+        const welcomeScreen = document.getElementById('welcomeScreen');
+        const messagesContainer = document.getElementById('messagesContainer');
+        const userInput = document.getElementById('userInput');
+        const settingsModal = document.getElementById('settingsModal');
+        const sendBtn = document.getElementById('sendBtn');
+
+        // State
+        let chatHistory = [];
+        let isDarkMode = false;
+
+        // Initialize Settings from LocalStorage
+        if (!localStorage.getItem('hf_modelId')) {
+            localStorage.setItem('hf_modelId', 'mistralai/Mistral-7B-Instruct-v0.3');
+        }
+        if (!localStorage.getItem('hf_systemPrompt')) {
+            localStorage.setItem('hf_systemPrompt', 'You are a helpful AI assistant.');
+        }
+
+        // --- UI Interactions ---
+
+        function toggleSidebar() {
+            sidebar.classList.toggle('-translate-x-full');
+            sidebarOverlay.classList.toggle('hidden');
+        }
+
+        function toggleDarkMode() {
+            isDarkMode = !isDarkMode;
+            const html = document.documentElement;
+            const themeIcon = document.getElementById('themeIcon');
+            const themeText = document.getElementById('themeText');
+            
+            if (isDarkMode) {
+                html.classList.add('dark');
+                themeIcon.classList.replace('fa-moon', 'fa-sun');
+                themeText.textContent = 'Light Mode';
+            } else {
+                html.classList.remove('dark');
+                themeIcon.classList.replace('fa-sun', 'fa-moon');
+                themeText.textContent = 'Dark Mode';
+            }
+        }
+
+        function openSettings() {
+            document.getElementById('modelIdInput').value = localStorage.getItem('hf_modelId');
+            document.getElementById('systemPromptInput').value = localStorage.getItem('hf_systemPrompt');
+            settingsModal.classList.remove('hidden');
+        }
+
+        function closeSettings() {
+            settingsModal.classList.add('hidden');
+        }
+
+        function saveSettings() {
+            localStorage.setItem('hf_modelId', document.getElementById('modelIdInput').value);
+            localStorage.setItem('hf_systemPrompt', document.getElementById('systemPromptInput').value);
+            closeSettings();
+        }
+
+        function startNewChat() {
+            chatHistory = [];
+            messagesContainer.innerHTML = '';
+            messagesContainer.classList.add('hidden');
+            welcomeScreen.classList.remove('hidden');
+            if(window.innerWidth < 768) toggleSidebar();
+        }
+
+        // Enter key to send
+        userInput.addEventListener('keypress', function (e) {
+            if (e.key === 'Enter') {
+                handleSend();
+            }
+        });
+
+        // --- Core Chat Logic ---
+
+        function appendMessage(role, content) {
+            welcomeScreen.classList.add('hidden');
+            messagesContainer.classList.remove('hidden');
+            
+            const msgDiv = document.createElement('div');
+            msgDiv.className = `flex gap-4 ${role === 'user' ? 'justify-end' : 'justify-start'}`;
+            
+            const innerContent = role === 'user' 
+                ? `<div class="bg-gray-100 dark:bg-gray-700 px-5 py-3 rounded-2xl max-w-[80%] text-sm md:text-base">${content}</div>`
+                : `<div class="w-8 h-8 rounded-full gradient-icon flex-shrink-0 mt-1"></div>
+                   <div class="px-2 py-1 max-w-[85%] text-sm md:text-base leading-relaxed overflow-x-auto">${content}</div>`;
+            
+            msgDiv.innerHTML = innerContent;
+            messagesContainer.appendChild(msgDiv);
+            document.getElementById('chatArea').scrollTop = document.getElementById('chatArea').scrollHeight;
+        }
+
+        async function handleSend() {
+            const text = userInput.value.trim();
+            if (!text) return;
+
+            // Clear input & disable button
+            userInput.value = '';
+            sendBtn.disabled = true;
+            sendBtn.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i>';
+
+            // Show user message
+            appendMessage('user', text);
+            chatHistory.push({ role: "user", content: text });
+
+            // Fetch AI Response
+            await fetchAIResponse();
+
+            sendBtn.disabled = false;
+            sendBtn.innerHTML = '<i class="fa-solid fa-paper-plane"></i>';
+        }
+
+        async function fetchAIResponse() {
+            const modelId = localStorage.getItem('hf_modelId');
+            const systemPrompt = localStorage.getItem('hf_systemPrompt');
+
+            // Format messages for Hugging Face (OpenAI compatible endpoint if available, else standard)
+            const apiMessages = [
+                { role: "system", content: systemPrompt },
+                ...chatHistory
+            ];
+
+            try {
+                // Warning if token is missing
+                if (HF_TOKEN === "YOUR_HUGGING_FACE_TOKEN_HERE") {
+                    throw new Error("Hugging Face API Token set nahi hai. Code mein JS line number 161 check karein.");
+                }
+
+                // Call Hugging Face API (Using v1 chat completions endpoint for modern models)
+                const response = await fetch(`https://api-inference.huggingface.co/models/${modelId}/v1/chat/completions`, {
+                    method: 'POST',
+                    headers: {
+                        'Authorization': `Bearer ${HF_TOKEN}`,
+                        'Content-Type': 'application/json'
+                    },
+                    body: JSON.stringify({
+                        model: modelId,
+                        messages: apiMessages,
+                        max_tokens: 1000,
+                        stream: false
+                    })
+                });
+
+                const data = await response.json();
+
+                if (!response.ok) {
+                    throw new Error(data.error || "API Request Failed.");
+                }
+
+                const aiText = data.choices[0].message.content;
+                chatHistory.push({ role: "assistant", content: aiText });
+                appendMessage('assistant', aiText.replace(/\n/g, '<br>'));
+
+            } catch (error) {
+                console.error("Error:", error);
+                appendMessage('assistant', `<span class="text-red-500"><i class="fa-solid fa-triangle-exclamation"></i> Error: ${error.message} <br> (Check model ID or API limits.)</span>`);
+                // Remove the last user message from history so they can retry
+                chatHistory.pop(); 
+            }
+        }
+    </script>
+</body>
+  </html>
+              
